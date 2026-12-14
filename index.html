@@ -548,6 +548,7 @@ async function sincronizar(){
   try{for(const k of Object.keys(pendOps)){const o=pendOps[k];
       if(o.col==='ventas'&&o.op==='put'&&o.obj.provisional){const n=await conTiempo(numeroReal());if(!n)throw 0;o.obj={...o.obj,num:n,consec:(cfg.prefijo||'ER')+'-'+String(n).padStart(6,'0'),consecProvisional:o.obj.consec,provisional:false}}
       if(o.op==='put')await conTiempo(db.collection(o.col).doc(o.id).set(o.obj));else await conTiempo(db.collection(o.col).doc(o.id).delete());
+      if(o.col==='ventas'&&o.obj?.dia)invalidarDia(o.obj.dia);
       if(pendOps[k]===o)delete pendOps[k];enLinea=true;guardarPend()}}
   catch{enLinea=false}finally{sincronizando=false;guardarPend();refrescarListas()}}
 async function numeroReal(){const ref=db.doc('config/contador');return db.runTransaction(async t=>{const d=await t.get(ref);const n=((d.exists&&d.data().n)||0)+1;t.set(ref,{n});return n})}
@@ -578,6 +579,25 @@ function local(){
 function estado(t,c){$('#stTxt').textContent=t;$('#dot').className='dot '+(c||'')}
 function aviso(h){const n=$('#notice');if(!h){n.classList.add('hide');return}n.innerHTML=h;n.classList.remove('hide')}
 
+/* ---------- cada equipo escucha solo lo que su rol necesita ---------- */
+const SUBS={};
+const escuchar=(q,f)=>q.onSnapshot(f,e=>{enLinea=false;estadoRed()});
+const INICIAR={
+  productos:()=>escuchar(db.collection('productos'),s=>{P=aplicarPend(s.docs.map(x=>({...x.data(),id:x.id})),'productos');if(!s.metadata.fromCache)LS.set('pos_cacheP',P);render();if(vista==='inventario')renderInv()}),
+  cuentas:()=>escuchar(db.collection('cuentas'),s=>{crudo.C=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache){enLinea=true;estadoRed()}refrescarListas()}),
+  ventas:()=>{const d0=dia();return escuchar(db.collection('ventas').where('dia','==',d0),s=>{crudo.V=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache){enLinea=true;estadoRed()}refrescarListas()})},
+  comandas:()=>{const d0=dia();return escuchar(db.collection('comandas').where('dia','==',d0),s=>{crudo.CO=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache){enLinea=true;estadoRed()}refrescarListas()})},
+  caja:()=>{const u=escuchar(db.doc('config/caja'),s=>{const pc=pendOps['config/caja'];const cid=pc?pc.obj.id:(s.exists?s.data().id:'');
+    if(cid===cajaSubId)return;cajaSubId=cid;unsubCaja?.();unsubCaja=null;
+    if(!cid){if(!CAJA||CAJA.estado==='abierta'&&!pendOps['cajas/'+CAJA.id])CAJA=null;estadoCaja();renderCaja();return}
+    unsubCaja=db.doc('cajas/'+cid).onSnapshot(x=>{const p=pendOps['cajas/'+cid];CAJA=p?p.obj:(x.exists?{...x.data(),id:x.id}:CAJA);estadoCaja();renderCaja()},()=>{})});
+    return()=>{u();unsubCaja?.();unsubCaja=null;cajaSubId=null}}};
+const NECESITA={productos:r=>r!=='cocina',cuentas:r=>r!=='cocina',ventas:r=>r==='admin'||r==='cajero',comandas:()=>true,caja:r=>r==='admin'||r==='cajero'};
+let diaSubs=dia();
+function ajustarSubs(){if(!db)return;const r=YO?rolDe(YO):null;
+  if(diaSubs!==dia()){diaSubs=dia();for(const k of ['ventas','comandas'])if(SUBS[k]){SUBS[k]();delete SUBS[k]}}
+  for(const[k,f]of Object.entries(NECESITA)){const q=!!r&&f(r);if(q&&!SUBS[k])SUBS[k]=INICIAR[k]();else if(!q&&SUBS[k]){SUBS[k]();delete SUBS[k];if(k==='ventas')crudo.V=[];if(k==='cuentas')crudo.C=[]}}}
+setInterval(()=>{if(diaSubs!==dia())ajustarSubs()},60000);
 async function conectar(){
   const t=setTimeout(()=>{if(modo==='cargando')estado('Sin conexión todavía…','loc')},10000);
   const d=await (window.claude?.use?.('db')??Promise.resolve(null)).catch(()=>null);
@@ -585,16 +605,9 @@ async function conectar(){
   if(!d){modo='local';estado('Solo en este equipo','loc');aviso('Estás usando el POS sin la base compartida: lo que registres se guarda solo en este navegador. Falta configurar la base de datos en la nube (archivo config.js).');local();return}
   db=d;modo='db';estado('Conectando…','loc');
   const sub=(q,f)=>unsub.push(q.onSnapshot(f,e=>{enLinea=false;estadoRed()}));
-  sub(db.collection('productos'),s=>{P=aplicarPend(s.docs.map(x=>({...x.data(),id:x.id})),'productos');if(!s.metadata.fromCache)LS.set('pos_cacheP',P);render();if(vista==='inventario')renderInv()});
-  sub(db.collection('cuentas'),s=>{crudo.C=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache){enLinea=true;estadoRed()}refrescarListas()});
-  sub(db.collection('ventas').where('dia','==',dia()),s=>{crudo.V=s.docs.map(x=>({...x.data(),id:x.id}));refrescarListas()});
   sub(db.doc('config/general'),s=>{if(s.exists){cfg={...cfg,...s.data()};LS.set('pos_cacheCfg',cfg)}render()});
   sub(db.collection('personal'),s=>{PER=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache){perOK=true;LS.set('pos_cachePER',PER)}sesion();renderTurno()});
-  sub(db.collection('comandas').where('dia','==',dia()),s=>{crudo.CO=s.docs.map(x=>({...x.data(),id:x.id}));refrescarListas()});
-  sub(db.doc('config/caja'),s=>{const pc=pendOps['config/caja'];const cid=pc?pc.obj.id:(s.exists?s.data().id:'');
-    if(cid===cajaSubId)return;cajaSubId=cid;unsubCaja?.();unsubCaja=null;
-    if(!cid){if(!CAJA||CAJA.estado==='abierta'&&!pendOps['cajas/'+CAJA.id])CAJA=null;estadoCaja();renderCaja();return}
-    unsubCaja=db.doc('cajas/'+cid).onSnapshot(x=>{const p=pendOps['cajas/'+cid];CAJA=p?p.obj:(x.exists?{...x.data(),id:x.id}:CAJA);estadoCaja();renderCaja()},()=>{})});
+  ajustarSubs();
   sub(db.doc('config/turno'),s=>{TURNO=s.exists?{...s.data()}:{dia:'',ids:[]};const pt=pendOps['config/turno'];if(pt)TURNO=pt.obj;renderTurno()});
   setTimeout(()=>{if(!perOK){const c=LS.get('pos_cachePER',null);if(c){PER=c;perOK=true;sesion();renderTurno()}}if(!P.length){P=LS.get('pos_cacheP',[]);const cc=LS.get('pos_cacheCfg',null);if(cc)cfg={...cfg,...cc};render()}if(!enLinea||navigator.onLine===false){enLinea=false;estadoRed()}},8000);
   estadoRed();sincronizar();
@@ -932,7 +945,7 @@ $('#tDown').onclick=async()=>{if(await imprimir(tkTxt))return;const h='<!DOCTYPE
 
 /* ---------- ventas del día ---------- */
 let vLista=[];
-async function cargarVentas(){const d=$('#vDia').value||dia();vLista=d===dia()?Vhoy:await store.rango(d,d).catch(()=>[]);
+async function cargarVentas(){const d=$('#vDia').value||dia();vLista=[...(d===dia()?Vhoy:await ventasDelDia(d).catch(()=>[]))];
   vLista.sort((a,b)=>b.ts-a.ts);const ok=vLista.filter(v=>!v.anulada);
   $('#vRes').textContent=ok.length+' ventas · '+fmt(ok.reduce((a,v)=>a+v.total,0));
   $('#vTab tbody').innerHTML=vLista.length?vLista.map(v=>'<tr class="'+(v.anulada?'anul':'')+'"><td class="num">'+esc(v.consec)+'</td><td class="num">'+new Date(v.ts).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(v.mesa||v.tipo)+(v.mesera?'<div class="mut" style="font-size:13px">'+esc(v.mesera)+'</div>':'')+'</td><td>'+esc(v.items.map(i=>i.q+'× '+i.n).join(', '))+'</td><td>'+esc(v.clase&&v.clase!=='venta'?v.metodo+(v.motivo?': '+v.motivo:''):v.metodo==='Mixto'?pagosDe(v).map(p=>p.metodo+' '+fmt(p.monto)).join(' + '):v.metodo)+'</td><td class="r num">'+fmt(v.total)+'</td><td style="white-space:nowrap"><button data-tk="'+esc(v.id)+'" style="min-height:36px">Ver</button> '+(v.anulada||!puede('anular')?'':'<button data-an="'+esc(v.id)+'" class="warn" style="min-height:36px">Anular</button>')+'</td></tr>').join(''):'<tr><td colspan="7" class="empty">No hay ventas este día.</td></tr>';
@@ -942,7 +955,7 @@ let anulId=null;
 $('#vTab').onclick=e=>{const t=e.target.closest('[data-tk]');if(t){mostrarTicket(vLista.find(v=>v.id===t.dataset.tk));return}
   const a=e.target.closest('[data-an]');if(a){anulId=a.dataset.an;$('#aNum').textContent=vLista.find(v=>v.id===anulId).consec;$('#aMot').value='';$('#dAnul').showModal()}};
 $('#aX').onclick=()=>$('#dAnul').close();
-$('#fAnul').onsubmit=async e=>{e.preventDefault();const v=vLista.find(x=>x.id===anulId);const{id,...r}=v;await moverStock(v.items,1);await store.put('ventas',anulId,{...r,anulada:true,motivo:$('#aMot').value.trim(),anuladaPor:cajero(),anuladaTs:Date.now()});$('#dAnul').close();cargarVentas()};
+$('#fAnul').onsubmit=async e=>{e.preventDefault();const v=vLista.find(x=>x.id===anulId);const{id,...r}=v;await moverStock(v.items,1);await store.put('ventas',anulId,{...r,anulada:true,motivo:$('#aMot').value.trim(),anuladaPor:cajero(),anuladaTs:Date.now()});invalidarDia(v.dia);$('#dAnul').close();cargarVentas()};
 $('#vCsv').onclick=()=>{const rows=[['Comprobante','Fecha','Hora','Tipo','Mesa','Marca','Categoría','Producto','Cantidad','Precio','Costo unitario','Impuesto %','Método','Total venta','Servicio','Mesera','Anulada','Cajero']];
   for(const v of vLista)for(const i of v.items)rows.push([v.consec,v.dia,new Date(v.ts).toLocaleTimeString('es-CO'),v.tipo,v.mesa,i.m,i.c,i.n,i.q,i.p,i.cost||0,i.imp||0,v.metodo,v.total,v.servicio||0,v.mesera||'',v.anulada?'Sí':'No',v.cajero||'']);
   descargar('ventas_'+($('#vDia').value||dia())+'.csv','﻿'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')};
@@ -953,18 +966,49 @@ function rangoPre(p){const h=new Date();if(p==='hoy')return[dia(h),dia(h)];if(p=
 $('#sPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;$$('#sPre button').forEach(x=>x.setAttribute('aria-pressed',x===b));const[a,c]=rangoPre(b.dataset.p);$('#sDe').value=a;$('#sA').value=c;cargarStats()};
 $('#sMarca').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;sM=b.dataset.m;$$('#sMarca button').forEach(x=>x.setAttribute('aria-pressed',x===b));cargarStats()};
 $('#sDe').onchange=$('#sA').onchange=()=>{$$('#sPre button').forEach(x=>x.setAttribute('aria-pressed',false));cargarStats()};
-async function cargarStats(){
-  const de=$('#sDe').value||dia(),a=$('#sA').value||dia();
-  const todas=(de===dia()&&a===dia()?Vhoy:await store.rango(de,a).catch(()=>[])).filter(v=>!v.anulada);const vs=todas.filter(v=>!v.clase||v.clase==='venta');
-  let corV=0,corC=0,corN=0;for(const v of todas)if(v.clase&&v.clase!=='venta'){for(const i of v.items){if(sM&&i.m!==sM)continue;corV+=i.p*i.q;corC+=(i.cost||0)*i.q}corN++}cargarAnul(de,a);
+/* ---------- ahorro de lecturas: resúmenes por día y ventas de días cerrados guardadas ---------- */
+const MARCAS_R=['','Josefina','La Ocho'];
+function agregarStats(todas,sM){
+  const vs=todas.filter(v=>!v.clase||v.clase==='venta');const R={neto:0,costo:0,bruto:0,imp:0,serv:0,desc:0,n:0,corV:0,corC:0,corN:0,sinCosto:[],porProd:{},porMarca:{},porCat:{},porPago:{},porMes:{},horas:Array(24).fill(0)};
+  const sc=new Set();
+  for(const v of todas)if(v.clase&&v.clase!=='venta'){for(const i of v.items){if(sM&&i.m!==sM)continue;R.corV+=i.p*i.q;R.corC+=(i.cost||0)*i.q}R.corN++}
   const add=(m,k,o)=>{const x=m[k]||(m[k]={q:0,neto:0,costo:0,bruto:0});x.q+=o.q;x.neto+=o.neto;x.costo+=o.costo;x.bruto+=o.bruto};
-  const porProd={},porMarca={},porCat={},porPago={},porMes={},horas=Array(24).fill(0);let neto=0,costo=0,bruto=0,imp=0,serv=0,desc=0,n=0,sinCosto=new Set();
   for(const v of vs){const f=v.bruto?1-v.desc/v.bruto:1;let tocada=false;
-    for(const i of v.items){if(sM&&i.m!==sM)continue;tocada=true;const b=i.p*i.q*f,nn=base(i.p,i.imp)*i.q*f,cc=(i.cost||0)*i.q;if(!i.cost)sinCosto.add(i.n);
-      const o={q:i.q,neto:nn,costo:cc,bruto:b};add(porProd,i.n,o);add(porMarca,i.m||'Sin marca',o);add(porCat,i.c||'Sin categoría',o);
-      neto+=nn;costo+=cc;bruto+=b;imp+=b-nn;horas[new Date(v.ts).getHours()]+=b}
-    {const tot=(v.bruto-(v.desc||0))||1,mb=v.items.filter(i=>!sM||i.m===sM).reduce((a,i)=>a+i.p*i.q,0)*f;for(const pg of pagosDe(v)){const x=porPago[pg.metodo]||(porPago[pg.metodo]={q:0,neto:0,costo:0,bruto:0});x.bruto+=pg.monto*Math.min(1,mb/tot)}}
-    if(tocada){n++;if(!sM){serv+=v.servicio||0;desc+=v.desc||0}const mk=v.mesera||'Sin asignar';const x=porMes[mk]||(porMes[mk]={n:0,total:0,serv:0});x.n++;x.total+=v.total-(v.servicio||0);x.serv+=v.servicio||0}}
+    for(const i of v.items){if(sM&&i.m!==sM)continue;tocada=true;const b=i.p*i.q*f,nn=base(i.p,i.imp)*i.q*f,cc=(i.cost||0)*i.q;if(!i.cost)sc.add(i.n);
+      const o={q:i.q,neto:nn,costo:cc,bruto:b};add(R.porProd,i.n,o);add(R.porMarca,i.m||'Sin marca',o);add(R.porCat,i.c||'Sin categoría',o);
+      R.neto+=nn;R.costo+=cc;R.bruto+=b;R.imp+=b-nn;R.horas[new Date(v.ts).getHours()]+=b}
+    {const tot=(v.bruto-(v.desc||0))||1,mb=v.items.filter(i=>!sM||i.m===sM).reduce((a,i)=>a+i.p*i.q,0)*f;for(const pg of pagosDe(v)){const x=R.porPago[pg.metodo]||(R.porPago[pg.metodo]={q:0,neto:0,costo:0,bruto:0});x.bruto+=pg.monto*Math.min(1,mb/tot)}}
+    if(tocada){R.n++;if(!sM){R.serv+=v.servicio||0;R.desc+=v.desc||0}const mk=v.mesera||'Sin asignar';const x=R.porMes[mk]||(R.porMes[mk]={n:0,total:0,serv:0});x.n++;x.total+=v.total-(v.servicio||0);x.serv+=v.servicio||0}}
+  R.sinCosto=[...sc];return R}
+function fusionarStats(L){const R=agregarStats([],'');const sc=new Set();
+  const sum=(m,o)=>{for(const[k,v]of Object.entries(o)){const x=m[k]||(m[k]=Object.fromEntries(Object.keys(v).map(z=>[z,0])));for(const z in v)x[z]=(x[z]||0)+v[z]}};
+  for(const A of L){for(const k of ['neto','costo','bruto','imp','serv','desc','n','corV','corC','corN'])R[k]+=A[k]||0;(A.sinCosto||[]).forEach(x=>sc.add(x));
+    for(const k of ['porProd','porMarca','porCat','porPago','porMes'])sum(R[k],A[k]||{});(A.horas||[]).forEach((x,h)=>R.horas[h]+=x)}
+  R.sinCosto=[...sc];return R}
+function resumenDe(d,ventas){const ok=ventas.filter(v=>!v.anulada);const o={dia:d,gen:uid(),ts:Date.now(),n:ok.length,A:{}};for(const m of MARCAS_R)o.A[m||'_todo']=agregarStats(ok,m);return o}
+const diasEntre=(de,a)=>{const r=[];for(let t=new Date(de+'T12:00:00');dia(t)<=a;t.setDate(t.getDate()+1))r.push(dia(t));return r};
+async function resumenes(de,a){const hasta=a<dia()?a:dia(new Date(Date.now()-864e5));if(de>hasta)return[];
+  const dias=diasEntre(de,hasta),out={};
+  if(db){try{const s=await conTiempo(db.collection('resumenes').where('dia','>=',de).where('dia','<=',hasta).get(),8000);for(const x of s.docs){const r=x.data();if(r.A)out[r.dia]=r}}catch{}}
+  const faltan=dias.filter(d=>!out[d]);
+  if(faltan.length){const vs=await store.rango(faltan[0],faltan[faltan.length-1]).catch(()=>null);
+    if(vs){for(const d of faltan){const r=resumenDe(d,vs.filter(v=>v.dia===d));out[d]=r;if(db&&enLinea&&!Object.values(pendOps).some(o=>o.col==='ventas'&&o.obj?.dia===d))db.collection('resumenes').doc(d).set(r).catch(()=>{})}}}
+  return dias.map(d=>out[d]).filter(Boolean)}
+function invalidarDia(d){if(!d||d>=dia())return;try{localStorage.removeItem('pos_vd_'+d)}catch{}if(db)db.collection('resumenes').doc(d).delete().catch(()=>{})}
+async function ventasDelDia(d){if(d===dia())return Vhoy;
+  const k='pos_vd_'+d,c=LS.get(k,null);let gen=null;
+  if(db){try{const s=await conTiempo(db.collection('resumenes').doc(d).get(),6000);gen=s.exists?s.data().gen:null}catch{if(c)return c.l}}
+  if(c&&gen&&c.gen===gen)return c.l;
+  const l=await store.rango(d,d);
+  if(db&&!Object.values(pendOps).some(o=>o.col==='ventas'&&o.obj?.dia===d)){if(!gen){const r=resumenDe(d,l);gen=r.gen;db.collection('resumenes').doc(d).set(r).catch(()=>{})}
+    try{const ks=Object.keys(localStorage).filter(x=>x.startsWith('pos_vd_')).sort();while(ks.length>=14)localStorage.removeItem(ks.shift());localStorage.setItem(k,JSON.stringify({gen,l}))}catch{}}
+  return l}
+async function cargarStats(){
+  const de=$('#sDe').value||dia(),a=$('#sA').value||dia();cargarAnul(de,a);
+  const parts=[];if(a>=dia()&&de<=dia())parts.push(agregarStats(Vhoy.filter(v=>!v.anulada),sM));
+  if(de<dia()){$('#kpis').style.opacity=.5;const rs=await resumenes(de,a);$('#kpis').style.opacity='';for(const r of rs)parts.push(r.A[sM||'_todo'])}
+  const S=fusionarStats(parts);
+  const {neto,costo,bruto,imp,serv,desc,n,corV,corC,corN,porProd,porMarca,porCat,porPago,porMes,horas}=S;const sinCosto=new Set(S.sinCosto);
   const util=neto-costo;
   const K=[['Ventas netas',fmt(neto),'sin impuestos ni servicio','hl'],['Costo de ventas',fmt(costo),sinCosto.size?sinCosto.size+' productos sin costo cargado':'según costo de cada producto'],['Utilidad bruta',fmt(util),'venta neta − costo','hl'],['Margen',pct(neto?util/neto:NaN),'utilidad ÷ venta neta'],['Ventas',String(n),'comprobantes no anulados'],['Ticket promedio',fmt(n?bruto/n:0),'con impuestos'],['Impuestos incluidos',fmt(imp),'para declarar'],['Servicio recaudado',fmt(serv),'propinas, no es ingreso'],['Descuentos',fmt(desc),''],['Cortesías y consumo empleados',fmt(corV),corN+' registros · costo '+fmt(corC)]];
   $('#kpis').innerHTML=K.map(k=>'<div class="kpi '+(k[3]||'')+'"><small>'+k[0]+'</small><b>'+k[1]+'</b><small>'+k[2]+'</small></div>').join('');
@@ -1007,7 +1051,7 @@ fC.onsubmit=async e=>{e.preventDefault();const o={};for(const k of ['local','dir
 
 /* ---------- usuarios y permisos ---------- */
 let elegido=null,pinTxt='';
-function aplicarRol(){const r=YO?rolDe(YO):null;
+function aplicarRol(){const r=YO?rolDe(YO):null;ajustarSubs();
   $$('#nav button').forEach(b=>b.classList.toggle('hide',!r||!PUEDE[r].tabs.includes(b.dataset.v)));
   $('#yoTxt').textContent=YO?YO.nombre+' · '+ROLES[r]+' · Salir':'Ingresar';
   $('#login').classList.toggle('hide',!!YO);estadoCaja();if(YO&&!PUEDE[r].tabs.includes(vista))ver(PUEDE[r].tabs[0]);else if(vista==='vender')render();else ver(vista)}
