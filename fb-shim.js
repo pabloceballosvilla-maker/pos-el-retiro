@@ -12,6 +12,8 @@
     const b=byId('bInstalar');if(b)b.textContent='Instalar en esta tablet'})});
   addEventListener('appinstalled',()=>{byId('bInstHdr')?.classList.add('hide');byId('instalar')?.classList.add('hide')});
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  /* pide a Android que no borre los datos guardados de la app */
+  addEventListener('load',()=>{try{navigator.storage?.persist?.()}catch{}});
 
   /* ---- acceso del equipo (una sola vez por tablet) ---- */
   function entrar(){return new Promise(res=>{const auth=firebase.auth();let ov=null,primera=true;
