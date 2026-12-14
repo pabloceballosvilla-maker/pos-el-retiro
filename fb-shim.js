@@ -11,7 +11,11 @@
     for(const id of ['bInstHdr','bInstalar']){const b=byId(id);if(b)b.onclick=instalar}
     const b=byId('bInstalar');if(b)b.textContent='Instalar en esta tablet'})});
   addEventListener('appinstalled',()=>{byId('bInstHdr')?.classList.add('hide');byId('instalar')?.classList.add('hide')});
-  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator){
+    const habia=!!navigator.serviceWorker.controller;let recargado=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia&&!recargado){recargado=true;location.reload()}});
+    addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});
+      setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}))}
   /* pide a Android que no borre los datos guardados de la app */
   addEventListener('load',()=>{try{navigator.storage?.persist?.()}catch{}});
 
