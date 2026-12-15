@@ -29,8 +29,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
 #mNav,#mCart,#mMas,#mTkClose{display:none}
-/* tablet y celular: barra de abajo, encabezado compacto y menú "Más" */
-@media (max-width:1180px),(hover:none) and (pointer:coarse){
+/* todos los equipos: barra de abajo, encabezado compacto y menú "Más" */
+@media all{
   header{flex-wrap:nowrap;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
   .brand{font-size:20px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
   .brand small{display:none}
