@@ -1,549 +1,946 @@
 {
- "j-agua-cristal": {
-  "nombre": "Agua Cristal",
-  "esp": [
-   {
-    "n": "Servir",
-    "o": [
-     "Vaso",
-     "Hielo",
-     "Al clima"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-agua-cristal-gas": {
-  "nombre": "Agua Cristal Gas",
-  "esp": [
-   {
-    "n": "Servir",
-    "o": [
-     "Vaso",
-     "Hielo",
-     "Al clima"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-agua-hatsu-mineral": {
-  "nombre": "Agua Hatsu Mineral",
-  "esp": [
-   {
-    "n": "Servir",
-    "o": [
-     "Vaso",
-     "Hielo",
-     "Al clima"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-cafe-con-leche": {
-  "nombre": "Cafe Con Leche",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-cafe-latte": {
-  "nombre": "Cafe Latte",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-cafe-mocca": {
-  "nombre": "Cafe Mocca",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-capuchino": {
-  "nombre": "Capuchino",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-carne-con-huevos-con-papas-fritas": {
-  "nombre": "Carne con Huevos con Papas Fritas",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-chocolate-caliente": {
-  "nombre": "Chocolate Caliente",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada",
-     "Agua"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-desayuno-tradicional": {
-  "nombre": "Desayuno Tradicional",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-ensalada-cesar": {
-  "nombre": "Ensalada Cesar",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Aderezo aparte"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-ensalada-josefina": {
-  "nombre": "Ensalada Josefina",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Aderezo aparte"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-ensalada-verduras-salteadas": {
-  "nombre": "Ensalada Verduras Salteadas",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin cebolla"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-ensalada-con-camarones": {
-  "nombre": "Ensalada con Camarones",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Aderezo aparte"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-frapuchino": {
-  "nombre": "Frapuchino",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-frittata-de-vegetales": {
-  "nombre": "Frittata de Vegetales",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin cebolla",
-     "Sin champiñones"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-galletas-navidenas": {
-  "nombre": "Galletas Navideñas",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-hamburguesa-de-pollo-sencilla": {
-  "nombre": "Hamburguesa de pollo sencilla",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin cebolla"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-huevos-con-papas-fritas": {
-  "nombre": "Huevos con Papas Fritas",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-ice-latte": {
-  "nombre": "Ice Latte",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   },
-   {
-    "n": "Endulzar con",
-    "o": [
-     "Azúcar",
-     "Panela",
-     "Endulzante"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-leche-de-almendras": {
-  "nombre": "Leche de Almendras",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Leche Normal",
-     "Leche Descremada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-leche-de-avena": {
-  "nombre": "Leche de avena",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Leche Normal",
-     "Leche Descremada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-milo-caliente": {
-  "nombre": "Milo Caliente",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-omelett-vegetales": {
-  "nombre": "Omelett Vegetales",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin cebolla",
-     "Sin champiñones"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-pancake-tradicional": {
-  "nombre": "Pancake Tradicional",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-pizza-ranchera-quesos-salami-peperoni": {
-  "nombre": "Pizza Ranchera-Quesos-Salami Peperoni",
-  "esp": [
-   {
-    "n": "Sabor",
-    "o": [
-     "Ranchera",
-     "Quesos",
-     "Salami Peperoni"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-sandwich-huevo-panini": {
-  "nombre": "Sandwich Huevo Panini",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin Jamón"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-tosta-francesa-josefina-multicereal": {
-  "nombre": "Tosta.Francesa Josefina Multicereal",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Solo claras"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-tostadas-francesas-josefina": {
-  "nombre": "Tostadas Francesas Josefina",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-tostadas-francesas-pan-multicereal": {
-  "nombre": "Tostadas Francesas Pan Multicereal",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Solo claras"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
- },
- "j-tostadas-francesas-queso-filadelfia": {
-  "nombre": "Tostadas Francesas queso filadelfia",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-te-chai": {
-  "nombre": "Té Chai",
-  "esp": [
-   {
-    "n": "Leche",
-    "o": [
-     "Entera",
-     "Deslactosada"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-waffles-josefina": {
-  "nombre": "Waffles Josefina",
-  "esp": [
-   {
-    "n": "Huevos",
-    "o": [
-     "Huevos fritos",
-     "Huevos revueltos",
-     "Blandos",
-     "Duros"
-    ],
-    "req": false,
-    "multi": false
-   }
-  ]
- },
- "j-wrap-de-ensalada-cesar": {
-  "nombre": "Wrap De Ensalada Cesar",
-  "esp": [
-   {
-    "n": "Indicaciones",
-    "o": [
-     "Sin salsa",
-     "Salsa aparte"
-    ],
-    "req": false,
-    "multi": true
-   }
-  ]
+ "version": 2,
+ "productos": {
+  "j-agua-cristal": {
+   "nombre": "Agua Cristal",
+   "esp": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-agua-cristal-gas": {
+   "nombre": "Agua Cristal Gas",
+   "esp": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-agua-hatsu-mineral": {
+   "nombre": "Agua Hatsu Mineral",
+   "esp": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Servir",
+     "o": [
+      "Vaso",
+      "Hielo",
+      "Al clima"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-cafe-con-leche": {
+   "nombre": "Cafe Con Leche",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-cafe-latte": {
+   "nombre": "Cafe Latte",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-cafe-mocca": {
+   "nombre": "Cafe Mocca",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-capuchino": {
+   "nombre": "Capuchino",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-carne-con-huevos-con-papas-fritas": {
+   "nombre": "Carne con Huevos con Papas Fritas",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-chocolate-caliente": {
+   "nombre": "Chocolate Caliente",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Agua",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Agua"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-desayuno-tradicional": {
+   "nombre": "Desayuno Tradicional",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-ensalada-cesar": {
+   "nombre": "Ensalada Cesar",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-ensalada-josefina": {
+   "nombre": "Ensalada Josefina",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-ensalada-verduras-salteadas": {
+   "nombre": "Ensalada Verduras Salteadas",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-ensalada-con-camarones": {
+   "nombre": "Ensalada con Camarones",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Aderezo aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-frapuchino": {
+   "nombre": "Frapuchino",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-frittata-de-vegetales": {
+   "nombre": "Frittata de Vegetales",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla",
+      "Sin champiñones"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla",
+      "Sin champiñones"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-galletas-navidenas": {
+   "nombre": "Galletas Navideñas",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-hamburguesa-de-pollo-sencilla": {
+   "nombre": "Hamburguesa de pollo sencilla",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-huevos-con-papas-fritas": {
+   "nombre": "Huevos con Papas Fritas",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-ice-latte": {
+   "nombre": "Ice Latte",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    },
+    {
+     "n": "Endulzar con",
+     "o": [
+      "Azúcar",
+      "Panela",
+      "Endulzante"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-leche-de-almendras": {
+   "nombre": "Leche de Almendras",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Leche Normal",
+      "Leche Descremada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Leche Normal",
+      "Leche Descremada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-leche-de-avena": {
+   "nombre": "Leche de avena",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Leche Normal",
+      "Leche Descremada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Leche Normal",
+      "Leche Descremada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-milo-caliente": {
+   "nombre": "Milo Caliente",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-omelett-vegetales": {
+   "nombre": "Omelett Vegetales",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla",
+      "Sin champiñones"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin cebolla",
+      "Sin champiñones"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-pancake-tradicional": {
+   "nombre": "Pancake Tradicional",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-pizza-ranchera-quesos-salami-peperoni": {
+   "nombre": "Pizza Ranchera-Quesos-Salami Peperoni",
+   "esp": [
+    {
+     "n": "Sabor",
+     "o": [
+      "Ranchera",
+      "Quesos",
+      "Salami Peperoni"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Sabor",
+     "o": [
+      "Ranchera",
+      "Quesos",
+      "Salami Peperoni"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-sandwich-huevo-panini": {
+   "nombre": "Sandwich Huevo Panini",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin Jamón"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin Jamón"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-tosta-francesa-josefina-multicereal": {
+   "nombre": "Tosta.Francesa Josefina Multicereal",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Solo claras"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Solo claras"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-tostadas-francesas-josefina": {
+   "nombre": "Tostadas Francesas Josefina",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-tostadas-francesas-pan-multicereal": {
+   "nombre": "Tostadas Francesas Pan Multicereal",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Solo claras"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Solo claras"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  },
+  "j-tostadas-francesas-queso-filadelfia": {
+   "nombre": "Tostadas Francesas queso filadelfia",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-te-chai": {
+   "nombre": "Té Chai",
+   "esp": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada",
+      "Leche de almendras +5500"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Leche",
+     "o": [
+      "Entera",
+      "Deslactosada"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-waffles-josefina": {
+   "nombre": "Waffles Josefina",
+   "esp": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ],
+   "antes": [
+    {
+     "n": "Huevos",
+     "o": [
+      "Huevos fritos",
+      "Huevos revueltos",
+      "Blandos",
+      "Duros"
+     ],
+     "req": false,
+     "multi": false
+    }
+   ]
+  },
+  "j-wrap-de-ensalada-cesar": {
+   "nombre": "Wrap De Ensalada Cesar",
+   "esp": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin salsa",
+      "Salsa aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ],
+   "antes": [
+    {
+     "n": "Indicaciones",
+     "o": [
+      "Sin salsa",
+      "Salsa aparte"
+     ],
+     "req": false,
+     "multi": true
+    }
+   ]
+  }
  }
 }
