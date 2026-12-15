@@ -451,7 +451,7 @@ dialog::backdrop{background:rgba(20,16,12,.55)}
   <div class="seg" id="cModo" style="flex-wrap:wrap"><button type="button" data-mo="uno" aria-pressed="true">Un pago</button><button type="button" data-mo="mix" aria-pressed="false">Mixto / partes iguales</button><button type="button" data-mo="cor" aria-pressed="false">Cortesía / empleado</button></div>
   <div id="mUno" style="display:grid;gap:10px">
     <div class="quick" id="quick"></div>
-    <label>Efectivo, otra cantidad: ¿con cuánto pagó?<input id="recibido" inputmode="numeric" placeholder="Ej. 60000"></label>
+    <label>Si paga en efectivo: ¿con cuánto pagó? (para calcular el cambio)<input id="recibido" inputmode="numeric" placeholder="Ej. 60000"></label>
     <div>Cambio: <span class="cambio num" id="cambio">$0</span></div>
   </div>
   <div id="mMix" class="hide" style="display:grid;gap:8px">
@@ -899,7 +899,7 @@ function syncCur(){if(pend||!esMesa(cur.lugar)||pendOps['cuentas/'+cur.lugar])re
 
 /* ---------- cobro: un pago, pago mixto, dividir, cortesías ---------- */
 const cambio_=()=>cambio();
-const METS=['Efectivo','Tarjeta crédito','Tarjeta débito','Código QR'];
+const METS=['Efectivo','Tarjeta débito','Tarjeta crédito','Código QR'];
 let modoC='uno',sel=null,parcial=null,corT='cortesia';
 const itemsCobro=()=>parcial?parcial.map(({k,q})=>({...cur.items[k],q})):cur.items;
 const totCobro=()=>totales(itemsCobro(),parcial?'':cur.desc,cur.serv);
@@ -908,7 +908,7 @@ function billetes(t){const s=new Set();for(const b of [10000,20000,50000,100000]
 function abrirCobro(){if(!cur.items.length||!puede('cobrar'))return;autoCocinaYa();if(!cajaAbierta()){avisoCorto('Primero abre la caja con la base del día.');ver('caja');return}
   const t=totalCur();$('#cTotal').textContent=fmt(t);$('#recibido').value='';$('#cliNom').value='';$('#cliDoc').value='';$('#cambio').textContent='$0';$('#corMot').value='';$('#mxN').value='';
   $('#cParcial').classList.toggle('hide',!parcial);$('#cParcial').textContent=parcial?'Cobrando solo: '+itemsCobro().map(i=>i.q+' × '+i.n).join(', ')+'. El resto queda en la mesa.':'';
-  $('#quick').innerHTML=['<button type="button" data-pg="Efectivo" data-r="'+t+'">Efectivo exacto</button>',...billetes(t).map(b=>'<button type="button" data-pg="Efectivo" data-r="'+b+'">Efectivo '+fmt(b)+'<br><small class="mut">cambio '+fmt(b-t)+'</small></button>'),...METS.slice(1).map(m=>'<button type="button" data-pg="'+m+'">'+m+'</button>')].join('');
+  $('#quick').innerHTML=METS.map(m=>'<button type="button" data-pg="'+m+'"'+(m==='Efectivo'?' data-r="'+t+'"':'')+' style="min-height:64px;font-size:17px">'+m+'</button>').join('');
   if(esDom(cur.lugar)&&cur.dom?.canal==='Rappi')$('#quick').insertAdjacentHTML('afterbegin','<button type="button" data-pg="Rappi" style="grid-column:1/-1;border-color:#ff441f">Pagado por Rappi</button>');
   {const e=envioCur();if(e)$('#cParcial').classList.remove('hide'),$('#cParcial').textContent=($('#cParcial').textContent?$('#cParcial').textContent+' ':'')+'Incluye domicilio '+fmt(e)+' para el domiciliario.'}
   $('#mxRows').innerHTML=filaMix('Efectivo','')+filaMix('Tarjeta débito','');
@@ -1178,7 +1178,7 @@ async function renderCaja(){if(vista!=='caja')return;const c=cajaAbierta();
   $('#cjInfo').textContent='Abierta por '+(c.abiertaPor||'—')+' el '+new Date(c.abiertaTs).toLocaleString('es-CO',{weekday:'long',hour:'2-digit',minute:'2-digit'})+' · base '+fmt(c.base)+(ver_?'':' · Al cerrar, cuenta el efectivo y escribe lo que muestran el datáfono y el QR. El administrador revisa el cuadre.');
   renderMovs(c);if(!ver_){calcContado();return}cajaVentas=await ventasDeCaja(c);const q=cuadre(c,cajaVentas);
   const met=['Efectivo','Tarjeta crédito','Tarjeta débito','Código QR',...Object.keys(q.pm).filter(m=>!['Efectivo','Tarjeta crédito','Tarjeta débito','Código QR'].includes(m))];
-  $('#cjKpis').innerHTML=[['Ventas del turno',fmt(q.total),q.n+' ventas'+(q.anuladas?' · '+q.anuladas+' anuladas':''),'hl'],...met.map(m=>[m,fmt(q.pm[m]||0),m==='Efectivo'?'entra a la caja':m==='Rappi'?'lo consigna Rappi':'revisar contra el datáfono o el banco']),['Servicio incluido',fmt(q.serv),'propinas dentro de las ventas'],...(q.envTot?[['Domicilios para domiciliarios',fmt(q.envTot),Object.entries(q.envios).map(([k,x])=>k+' '+fmt(x.v)+' ('+x.n+')').join(' · ')]]:[]),['Efectivo esperado en caja',fmt(q.esperado),'base '+fmt(c.base)+' + efectivo '+fmt(q.efe)+(q.ing?' + entradas '+fmt(q.ing):'')+(q.egr?' − salidas '+fmt(q.egr):'')+(q.envTot?' − domicilios '+fmt(q.envTot):''),'hl']].map(k=>'<div class="kpi '+(k[3]||'')+'"><small>'+esc(k[0])+'</small><b>'+k[1]+'</b><small>'+esc(k[2])+'</small></div>').join('');
+  $('#cjKpis').innerHTML=[['Ventas del turno',fmt(q.total),q.n+' ventas'+(q.anuladas?' · '+q.anuladas+' anuladas':''),'hl'],...met.map(m=>[m,fmt(q.pm[m]||0),m==='Efectivo'?'entra a la caja':m==='Rappi'?'lo consigna Rappi':'revisar contra el datáfono o el banco']),['Servicio incluido',fmt(q.serv),'propinas dentro de las ventas'],...(q.envTot?[['Domicilios para domiciliarios',fmt(q.envTot),Object.entries(q.envios).map(([k,x])=>k+' '+fmt(x.v)+' ('+x.n+')').join(' · ')]]:[])].map(k=>'<div class="kpi '+(k[3]||'')+'"><small>'+esc(k[0])+'</small><b>'+k[1]+'</b><small>'+esc(k[2])+'</small></div>').join('');
   calcContado()}
 function renderMovs(c){
   $('#cjMovs').innerHTML=(c.movs||[]).length?c.movs.map(m=>'<tr><td class="num">'+new Date(m.ts).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+(m.tipo==='ingreso'?'Entrada':'Salida')+'</td><td>'+esc(m.motivo)+'</td><td>'+esc(m.por||'')+'</td><td class="r num">'+(m.tipo==='ingreso'?'':'−')+fmt(m.monto)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Sin entradas ni salidas de efectivo.</td></tr>';
@@ -1187,9 +1187,7 @@ function contado(){const den=$$('#cjDen input').reduce((a,i)=>a+num(i.value)*+i.
 function declarado(){const o={};$$('.cjDec').forEach(i=>{const n=num(i.value);if(n)o[i.dataset.m]=n});return o}
 function calcContado(){const c=cajaAbierta();if(!c)return;const k=contado();const hay=!!(num($('#cjContado').value)||$$('#cjDen input').some(i=>num(i.value)));
   if($$('#cjDen input').some(i=>num(i.value)))$('#cjContado').value=k;
-  if(!puede('verCaja')){$('#cjDif').textContent=hay?'Efectivo contado: '+fmt(k):'Cuenta el efectivo y escríbelo, o llena los billetes.';return}
-  const q=cuadre(c,cajaVentas),d=k-q.esperado;
-  $('#cjDif').innerHTML=hay?(d===0?'<b style="color:var(--ok)">Cuadra exacto</b>':'<b style="color:'+(d>0?'var(--ok)':'var(--red)')+'">'+(d>0?'Sobran ':'Faltan ')+fmt(Math.abs(d))+'</b>')+' · esperado '+fmt(q.esperado)+' · contado '+fmt(k):'Cuenta el efectivo y escríbelo, o llena los billetes.'}
+  $('#cjDif').innerHTML=hay?'<b>Efectivo contado: '+fmt(k)+'</b><div class="mut" style="font-size:14px">Cierre ciego: la diferencia no se muestra al contar.'+(puede('verCaja')?' La ves al cerrar la caja.':'')+'</div>':'Cuenta el efectivo y escríbelo, o llena los billetes.'}
 function textoCierre(c,completo=true){const W=40,ln=(a,b)=>{a=String(a);b=String(b);return a.slice(0,W-b.length-1).padEnd(W-b.length)+b},ce=s=>{s=String(s);return ' '.repeat(Math.max(0,(W-s.length)>>1))+s};const z=c.cierre||{};
   const L=[ce(cfg.local),ce('CUADRE DE CAJA'),'-'.repeat(W),'Apertura: '+new Date(c.abiertaTs).toLocaleString('es-CO'),'Abrió: '+(c.abiertaPor||''),'Cierre:   '+(z.ts?new Date(z.ts).toLocaleString('es-CO'):'—'),'Cerró: '+(z.por||''),'-'.repeat(W),ln('Base inicial',fmt(c.base))];
   for(const[m,v]of Object.entries(z.pm||{}))L.push(ln('Ventas '+m,fmt(v)));
