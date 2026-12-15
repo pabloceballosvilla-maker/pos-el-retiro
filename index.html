@@ -394,7 +394,7 @@ tr.anul td{opacity:.5;text-decoration:line-through}
   <div class="scroll"><table><thead><tr><th>Puede</th><th>Administrador</th><th>Cajero</th><th>Mesera</th></tr></thead><tbody>
   <tr><td>Tomar pedidos e imprimir la cuenta</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
   <tr><td>Cobrar, descuentos y servicio</td><td>Sí</td><td>Sí</td><td>No</td></tr>
-  <tr><td>Abrir caja, entradas y salidas, contar y cerrar la caja</td><td>Sí</td><td>Sí</td><td>No</td></tr>
+  <tr><td>Abrir caja, entradas y salidas, contar y cerrar la caja (cierre ciego)</td><td>Sí</td><td>Sí</td><td>Sí</td></tr>
   <tr><td>Ver lo vendido, el efectivo esperado y las diferencias del cuadre</td><td>Sí</td><td>No</td><td>No</td></tr>
   <tr><td>Ver ventas del día y reimprimir</td><td>Sí</td><td>No</td><td>No</td></tr>
   <tr><td>Marcar el turno</td><td>Sí</td><td>Sí</td><td>No</td></tr>
@@ -594,7 +594,7 @@ let fMarca='',fCat=null,fQ='';
 let PER=[],TURNO={dia:'',ids:[]},YO=null,perOK=false;
 const cajero=()=>YO?YO.nombre:'';
 const ROLES={admin:'Administrador',cajero:'Cajero',mesera:'Mesera',cocina:'Cocina',domiciliario:'Domiciliario'};
-const PUEDE={admin:{tabs:['vender','cuentas','cocina','caja','domicilios','ventas','stats','productos','inventario','personal','ajustes'],cobrar:1,desc:1,anular:1,personal:1,turno:1,verCaja:1},cajero:{tabs:['vender','cuentas','cocina','caja','domicilios'],cobrar:1,desc:1,turno:1},mesera:{tabs:['vender','cuentas','cocina','domicilios']},cocina:{tabs:['cocina']},domiciliario:{tabs:['domicilios']}};
+const PUEDE={admin:{tabs:['vender','cuentas','cocina','caja','domicilios','ventas','stats','productos','inventario','personal','ajustes'],cobrar:1,desc:1,anular:1,personal:1,turno:1,verCaja:1,caja:1},cajero:{tabs:['vender','cuentas','cocina','caja','domicilios'],cobrar:1,desc:1,turno:1,caja:1},mesera:{tabs:['vender','cuentas','cocina','caja','domicilios'],caja:1},cocina:{tabs:['cocina']},domiciliario:{tabs:['domicilios']}};
 const rolDe=p=>PUEDE[p?.rol]?p.rol:'mesera';
 const puede=k=>!!(YO&&PUEDE[rolDe(YO)][k]);
 async function hashPin(id,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pos-retiro:'+id+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -659,7 +659,7 @@ const INICIAR={
     if(!cid){if(!CAJA||CAJA.estado==='abierta'&&!pendOps['cajas/'+CAJA.id])CAJA=null;estadoCaja();renderCaja();return}
     unsubCaja=db.doc('cajas/'+cid).onSnapshot(x=>{const p=pendOps['cajas/'+cid];CAJA=p?p.obj:(x.exists?{...x.data(),id:x.id}:CAJA);estadoCaja();renderCaja()},()=>{})});
     return()=>{u();unsubCaja?.();unsubCaja=null;cajaSubId=null}}};
-const NECESITA={productos:r=>r!=='cocina'&&r!=='domiciliario',cuentas:r=>r!=='cocina',ventas:r=>r==='admin'||r==='cajero'||r==='domiciliario',comandas:()=>true,caja:r=>r==='admin'||r==='cajero'};
+const NECESITA={productos:r=>r!=='cocina'&&r!=='domiciliario',cuentas:r=>r!=='cocina',ventas:r=>r==='admin'||r==='cajero'||r==='mesera'||r==='domiciliario',comandas:()=>true,caja:r=>!!(PUEDE[r]&&PUEDE[r].caja)};
 let diaSubs=dia();
 function ajustarSubs(){if(!db)return;const r=YO?rolDe(YO):null;
   if(diaSubs!==dia()){diaSubs=dia();for(const k of ['ventas','comandas'])if(SUBS[k]){SUBS[k]();delete SUBS[k]}}
@@ -1165,7 +1165,7 @@ $('#lSetup').onsubmit=async e=>{e.preventDefault();const n=$('#sNom').value.trim
 let CAJA=null,cajaVentas=[];
 const BILLETES=[100000,50000,20000,10000,5000,2000,1000,500,200,100,50];
 const cajaAbierta=()=>CAJA&&CAJA.estado==='abierta'?CAJA:null;
-function estadoCaja(){const c=cajaAbierta();$('#cajaTxt').textContent=c?'Caja abierta':'Caja cerrada';$('#bCaja').classList.toggle('hide',!puede('cobrar'));$('#bCaja').style.borderColor=c?'#57c27f':'#e3a21a'}
+function estadoCaja(){const c=cajaAbierta();$('#cajaTxt').textContent=c?'Caja abierta':'Caja cerrada';$('#bCaja').classList.toggle('hide',!puede('caja'));$('#bCaja').style.borderColor=c?'#57c27f':'#e3a21a'}
 async function guardarCaja(c){if(!db)LS.set('pos_cajaAct',c.estado==='abierta'?c.id:'');await store.put('cajas',c.id,c);await store.put('config','caja',{id:c.estado==='abierta'?c.id:''});CAJA=c;estadoCaja();renderCaja()}
 async function ventasDeCaja(c){if(!c)return[];const de=dia(new Date(c.abiertaTs)),a=dia();const l=de===a?Vhoy:await store.rango(de,a).catch(()=>Vhoy);return l.filter(v=>v.caja===c.id)}
 function cuadre(c,vs){const ok=vs.filter(v=>!v.anulada&&(!v.clase||v.clase==='venta')),pm={};for(const v of ok)for(const pg of pagosDe(v))pm[pg.metodo]=(pm[pg.metodo]||0)+pg.monto;
@@ -1211,7 +1211,7 @@ $('#cjHist').onclick=e=>{const b=e.target.closest('[data-hc]');if(!b)return;cons
 function verTexto(t,txt,nombre,wa){$('#tWa').classList.toggle('hide',!wa);if(wa)$('#tWa').href=linkWa(txt);tkTxt=txt;tkV={consec:nombre};$('#rcpt').textContent=txt;$('#tkH').textContent=t;$('#tCobrar').classList.add('hide');$('#tOk').classList.add('pri');$('#dTicket').showModal()}
 $('#cjDen').innerHTML=BILLETES.map(d=>'<label style="font-size:14px">'+fmt(d)+'<input data-d="'+d+'" inputmode="numeric" placeholder="0"></label>').join('');
 $('#cjDen').oninput=calcContado;$$('.cjDec').forEach(i=>i.oninput=calcContado);$('#cjContado').oninput=()=>{$$('#cjDen input').forEach(i=>i.value='');calcContado()};
-$('#fAbrir').onsubmit=async e=>{e.preventDefault();if(!puede('cobrar'))return;if(cajaAbierta()){renderCaja();return}const base=num($('#cjBase').value);
+$('#fAbrir').onsubmit=async e=>{e.preventDefault();if(!puede('caja'))return;if(cajaAbierta()){renderCaja();return}const base=num($('#cjBase').value);
   await guardarCaja({id:'caja-'+Date.now().toString(36),estado:'abierta',base,abiertaTs:Date.now(),abiertaPor:cajero(),movs:[]});$('#cjBase').value='';avisoCorto('Caja abierta con base de '+fmt(base)+'.')};
 $('#fMov').onsubmit=async e=>{e.preventDefault();const c=cajaAbierta();if(!c)return;const monto=num($('#mvMonto').value),motivo=$('#mvMotivo').value.trim();if(!monto||!motivo)return;
   await guardarCaja({...c,movs:[...(c.movs||[]),{ts:Date.now(),tipo:$('#mvTipo').value,monto,motivo,por:cajero()}]});$('#mvMonto').value='';$('#mvMotivo').value=''};
