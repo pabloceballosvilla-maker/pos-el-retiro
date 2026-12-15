@@ -94,6 +94,18 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;
   #v-vender .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style>
+#v-vender .tk{top:calc(var(--hdrH,66px) + 10px)}
+#lugarSel{position:sticky;top:calc(var(--hdrH,0px) + 6px);z-index:4;display:flex;align-items:center;gap:12px;background:#f5c518;color:#231f20;border-radius:16px;padding:10px 12px 10px 16px;margin:0 0 12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#lugarSel .ls-n{font:400 clamp(28px,4.2vw,40px)/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lugarSel .ls-s{font-size:14px;font-weight:600;color:#4a3b00;margin-top:3px}
+#lugarSel .ls-t{flex:1;min-width:0}
+#lugarSel button{flex:none;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:#231f20;color:#f5efe4;font-weight:700;font-size:15px}
+#lugarSel.oc{background:#f5c518;box-shadow:inset 0 0 0 3px #d93a2b,0 6px 18px rgba(0,0,0,.12)}
+#v-vender #mesas.picking{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 12px;padding:0;overflow:visible}
+#v-vender #mesas.picking .mesa{min-height:86px;font-size:19px;font-weight:700;min-width:0}
+#v-vender #mesas.picking .mesa small{font-size:14px}
+</style>
 </head>
 <body>
 
@@ -188,13 +200,17 @@ main{max-width:1500px;margin:0 auto;padding:16px}
 </style>
 <section id="v-vender">
   <div>
+    <div id="pickHdr" class="hide"><h2 style="margin:4px 0 2px">¿Dónde es el pedido?</h2><p class="mut" style="margin:0 0 10px">Toca la mesa, Para llevar o Domicilio. Las rojas ya tienen cuenta abierta.</p></div>
+    <div id="lugarSel" class="hide"></div>
     <div class="mesas" id="mesas"></div>
+    <div id="prodArea">
     <div class="filt">
       <div class="seg" id="marcaSeg"><button data-m="" aria-pressed="true">Todo</button><button data-m="Josefina" aria-pressed="false">Josefina</button><button data-m="La Ocho" aria-pressed="false">La Ocho</button></div>
       <input id="q" type="search" placeholder="Buscar producto" style="flex:1;min-width:180px">
     </div>
     <div class="chips" id="cats"></div>
     <div class="grid" id="grid"></div>
+    </div>
   </div>
   <aside class="tk">
     <h3 id="tkTitle">Para llevar</h3>
@@ -745,7 +761,7 @@ function agregar(id,sel){const p=P.find(x=>x.id===id);if(!p)return;
   const it=cur.items.find(i=>i.pid===id&&(i.nota||'')===nt&&(i.op||'')===op&&!(nt&&i.env));if(it)it.q++;else cur.items.push({pid:id,n:p.nombre,m:p.marca,c:p.categoria,p:(p.precio||0)+(sel?.extra||0),imp:p.imp||0,cost:p.costo||0,q:1,nota:nt,...(op?{op}:{})});
   const f=FREQ();f[id]=(f[id]||0)+1;LS.set('pos_freq',f);
   if(fQ){fQ='';$('#q').value='';render()}cambio()}
-$('#mesas').onclick=e=>{const b=e.target.closest('[data-l]');if(b&&b.dataset.l!==cur.lugar)abrir(b.dataset.l)};
+$('#mesas').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l!==cur.lugar||b.dataset.l==='domicilio')abrir(b.dataset.l);else{eligiendo=false;renderLugarSel();scrollTo(0,0)}};
 $('#grid').onclick=e=>{const b=e.target.closest('[data-p]');if(b)agregar(b.dataset.p)};
 $('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fCat=b.dataset.c;render()}};
 $('#marcaSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;fMarca=b.dataset.m;$$('#marcaSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
@@ -951,7 +967,7 @@ async function registrar(op){
     if(parcial){for(const {k,q} of parcial){const i=cur.items[k];if(!i)continue;i.q-=q;i.env=Math.max(0,(i.env||0)-q)}cur.items=cur.items.filter(i=>i.q>0);parcial=null;
       if(cur.items.length){$('#dCobro').close();cambio_();render();toast(v);return}}
     if(C.some(x=>x.id===cur.lugar))await store.del('cuentas',cur.lugar);
-    $('#dCobro').close();cur=vacia(mesa?cur.lugar:'llevar');render();toast(v);if(!n)avisoCorto2('Sin internet: la venta quedó guardada en este equipo con número provisional '+consec+'. Se sube sola cuando vuelva la conexión.');
+    $('#dCobro').close();cur=vacia(mesa?cur.lugar:'llevar');eligiendo=true;render();toast(v);if(!n)avisoCorto2('Sin internet: la venta quedó guardada en este equipo con número provisional '+consec+'. Se sube sola cuando vuelva la conexión.');
   }catch(err){aviso('No se pudo registrar la venta. Revisa la conexión e intenta de nuevo ('+esc(err.code||err.message)+').')}
   finally{ocupado=false;$$('#quick button').forEach(b=>b.disabled=false);validar()}
 }
@@ -1326,6 +1342,22 @@ $('#v-domicilios').onclick=async e=>{const a=e.target.closest('[data-dab]');if(a
   if(x.abierto){if(cur.lugar===x.id&&cur.dom){cur.dom.estado=s;cambio();renderDom();return}const{id,...r}=x.c;await store.put('cuentas',id,{...r,dom:{...r.dom,estado:s}})}
   else{const{id,...r}=x.v;await store.put('ventas',id,{...r,dom:{...r.dom,estado:s,[s+'Ts']:Date.now()}})}
   renderDom()};
+/* ---------- elegir mesa: pantalla clara y cartel grande ---------- */
+let eligiendo=true;
+function renderLugarSel(){const v=$('#v-vender');if(!v)return;
+  $('#pickHdr').classList.toggle('hide',!eligiendo);$('#mesas').classList.toggle('picking',eligiendo);$('#mesas').classList.toggle('hide',!eligiendo);
+  $('#prodArea').classList.toggle('hide',eligiendo);const b=$('#lugarSel');b.classList.toggle('hide',eligiendo);if(eligiendo)return;
+  const n=cur.items.reduce((a,i)=>a+i.q,0),t=totales(cur.items,cur.desc,cur.serv).total+(esDom(cur.lugar)?envioDe(cur.dom):0);
+  b.classList.toggle('oc',n>0);
+  b.innerHTML='<div class="ls-t"><div class="ls-n">'+esc(nombreLugar(cur.lugar))+'</div><div class="ls-s">'+(cur.mesera?'Atiende: '+esc(cur.mesera):'<span style="color:#9b1c12">Falta elegir quién atiende</span>')+(n?' · '+n+(n===1?' producto':' productos')+' · '+fmt(t):' · cuenta nueva')+'</div></div><button type="button" id="bCambiarMesa">Cambiar mesa</button>'}
+function irAElegir(){eligiendo=true;autoCocinaYa();renderMesas();renderLugarSel();scrollTo(0,0)}
+$('#v-vender').addEventListener('click',e=>{if(e.target.closest('#bCambiarMesa'))irAElegir()});
+{const _ab=abrir;abrir=function(l){_ab(l);eligiendo=false;renderLugarSel();scrollTo(0,0)}}
+{const _nd=nuevoDomicilio;nuevoDomicilio=function(){eligiendo=false;_nd();renderLugarSel()}}
+{const _rm=renderMesas;renderMesas=function(){_rm();renderLugarSel()}}
+{const _cb2=cambio;cambio=function(){_cb2();renderLugarSel()}}
+function medirHdr(){const h=document.querySelector('header');document.documentElement.style.setProperty('--hdrH',(h&&getComputedStyle(h).position==='sticky'?h.offsetHeight:0)+'px')}
+addEventListener('resize',medirHdr);setTimeout(medirHdr,0);try{new ResizeObserver(medirHdr).observe(document.querySelector('header'))}catch{}
 /* ---------- menú para celular ---------- */
 const IC={domicilios:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-6H9M13 11l2-4h3M6 14l3-3"/>',vender:'<path d="M4 7h16l-1.5 9.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',cuentas:'<rect x="3" y="4" width="18" height="6" rx="2"/><path d="M6 10v10M18 10v10M3 14h18"/>',cocina:'<path d="M7 21h10M8 17h8l1-6a4 4 0 0 0-2-7.5A4 4 0 0 0 12 2a4 4 0 0 0-3 1.5A4 4 0 0 0 7 11z"/>',caja:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V5h10v4M7 14h2M11 14h2M15 14h2M7 17h10"/>',ventas:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',productos:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',inventario:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',personal:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',mas:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',turno:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',instalar:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',salir:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
@@ -1340,7 +1372,7 @@ function mSync(){revisarEspLoggro();
   $('#mNav').innerHTML=YO?pri.map(v=>'<button type="button" data-mv="'+v+'" aria-current="'+(vista===v)+'">'+svg(v)+NOM[v]+bd(v)+'</button>').join('')+(mas?'<button type="button" data-mv="_mas" aria-current="'+enMas+'">'+svg('mas')+(enMas?NOM[vista]:'Más')+'</button>':''):'';
   if(!mas&&YO)$('#mNav').insertAdjacentHTML('beforeend','<button type="button" data-mv="_mas" aria-current="false">'+svg('mas')+'Más</button>');
   mCart()}
-function mCart(){const b=$('#mCart');if(!YO||vista!=='vender'){b.classList.add('hide');return}b.classList.remove('hide');
+function mCart(){const b=$('#mCart');if(!YO||vista!=='vender'||eligiendo){b.classList.add('hide');return}b.classList.remove('hide');
   const n=cur.items.reduce((a,i)=>a+i.q,0),t=totales(cur.items,cur.desc,cur.serv).total+(esDom(cur.lugar)?envioDe(cur.dom):0),falta=!cur.mesera;
   b.className=n?(falta?'falta':''):(falta?'falta':'vacio');
   b.innerHTML=falta&&!n?'<span>'+esc(nombreLugar(cur.lugar))+': elige quién atiende</span><span>›</span>':n?'<span>Ver cuenta · '+esc(nombreLugar(cur.lugar))+' · '+n+(n===1?' producto':' productos')+'</span><span class="num">'+fmt(t)+'</span>':'<span>'+esc(nombreLugar(cur.lugar))+' · cuenta vacía</span><span>›</span>'}
