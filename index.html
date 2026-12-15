@@ -402,6 +402,7 @@ tr.anul td{opacity:.5;text-decoration:line-through}
     <label>Prefijo de los comprobantes<input name="prefijo" maxlength="6"></label>
     <label>Servicio sugerido (%)<input name="servicio" inputmode="decimal"></label>
     <label>Número de mesas<input name="mesas" inputmode="numeric"></label>
+    <div><button type="button" id="bEspLoggro">Traer especificaciones de cocina de Loggro</button></div>
     <label>WhatsApp del administrador (para enviar el resumen del cierre)<input name="wa" inputmode="tel" placeholder="Ej. 3001234567"></label>
     <div class="row2"><label>Valor del domicilio por defecto<input name="envio" inputmode="numeric" placeholder="Ej. 5000"></label><label>Comisión de Rappi (%)<input name="comRappi" inputmode="decimal" placeholder="Ej. 25"></label></div>
     <label>Texto al final del comprobante<textarea name="pie" rows="2"></textarea></label>
@@ -1207,6 +1208,14 @@ function ver(v){if(YO&&!PUEDE[rolDe(YO)].tabs.includes(v))v=PUEDE[rolDe(YO)].tab
   if(v==='productos')renderProductos();if(v==='caja')renderCaja();if(v==='cocina')renderCocina();if(v==='inventario')renderInv();if(v==='personal')renderPersonal();if(v==='ajustes')llenarCfg();if(v==='vender')render()}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ver(b.dataset.v)};
 /* ---------- especificaciones para cocina (como en Loggro) ---------- */
+/* especificaciones traídas de Loggro: se cargan una vez en los productos que no tengan */
+let espIntento=false;
+async function cargarEspLoggro(manual){espIntento=true;let m;try{const r=await fetch('especificaciones.json',{cache:'no-store'});if(!r.ok)throw 0;m=await r.json()}catch{if(manual)avisoCorto('No se pudo leer el archivo de especificaciones.');return}
+  let n=0;for(const[id,x]of Object.entries(m)){const p=P.find(q=>q.id===id);if(!p||(p.esp||[]).length)continue;const{id:_,...r}=p;await store.put('productos',id,{...r,esp:x.esp});n++}
+  if(!cfg.espLoggro){cfg={...cfg,espLoggro:true};await store.put('config','general',cfg)}
+  if(n||manual)avisoCorto(n?'Se cargaron las especificaciones de Loggro en '+n+' productos.':'Todos esos productos ya tenían especificaciones.')}
+function revisarEspLoggro(){if(espIntento||!YO||rolDe(YO)!=='admin'||P.length<20||cfg.espLoggro)return;cargarEspLoggro(false)}
+
 let espEdit=[],espProd=null,espSel=null;
 const limpiarEsp=l=>(l||[]).map(g=>({n:String(g.n||'').trim(),o:(g.o||[]).map(x=>String(x).trim()).filter(Boolean),req:!!g.req,multi:!!g.multi})).filter(g=>g.n&&g.o.length);
 function abrirEsp(p){espProd=p;espSel=p.esp.map(()=>[]);$('#eT').textContent=p.nombre;$('#eNota').value='';$('#eErr').textContent='';renderEsp();$('#dEsp').showModal()}
@@ -1214,6 +1223,7 @@ function renderEsp(){const p=espProd;$('#eGrupos').innerHTML=p.esp.map((g,gi)=>'
 $('#eGrupos').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const gi=+b.dataset.g,oi=+b.dataset.o,g=espProd.esp[gi],s=espSel[gi];
   if(s.includes(oi))s.splice(s.indexOf(oi),1);else if(g.multi)s.push(oi);else espSel[gi]=[oi];$('#eErr').textContent='';renderEsp()};
 $('#eX').onclick=()=>$('#dEsp').close();
+$('#bEspLoggro').onclick=()=>cargarEspLoggro(true);
 $('#eOk').onclick=()=>{const p=espProd,falta=p.esp.find((g,gi)=>g.req&&!espSel[gi].length);if(falta){$('#eErr').textContent='Elige '+falta.n.toLowerCase()+'.';return}
   const op=p.esp.map((g,gi)=>espSel[gi].length?(p.esp.length>1||g.multi?g.n+': ':'')+espSel[gi].sort((a,b)=>a-b).map(oi=>g.o[oi]).join(', '):'').filter(Boolean).join(' · ');
   $('#dEsp').close();agregar(p.id,{op,nota:$('#eNota').value.trim()})};
@@ -1306,7 +1316,7 @@ const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
 const NOM={vender:'Vender',cuentas:'Mesas',cocina:'Cocina',domicilios:'Domicilios',caja:'Caja',ventas:'Ventas',stats:'Estadísticas',productos:'Productos',inventario:'Inventario',personal:'Personal',ajustes:'Ajustes'};
 const esMovil=()=>matchMedia('(max-width:899px)').matches;
 function tabsYo(){return YO?PUEDE[rolDe(YO)].tabs:[]}
-function mSync(){
+function mSync(){revisarEspLoggro();
   const t=tabsYo(),cab=innerWidth>=700?7:5,pri=t.length<=cab?t:t.slice(0,cab-1),mas=t.length>cab;
   const nAb=C.filter(c=>(c.items||[]).length).length,nCo=CO.filter(c=>c.estado!=='lista').length;
   const nDo=listaDom().filter(x=>x.dom.estado!=='entregado'||x.abierto).length,bd=v=>v==='domicilios'&&nDo?'<span class="bdg">'+nDo+'</span>':v==='cuentas'&&nAb?'<span class="bdg">'+nAb+'</span>':v==='cocina'&&nCo?'<span class="bdg">'+nCo+'</span>':'';
