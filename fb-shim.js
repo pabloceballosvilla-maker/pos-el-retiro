@@ -23,9 +23,9 @@
   function entrar(){return new Promise(res=>{const auth=firebase.auth();let ov=null,primera=true;
     const un=auth.onAuthStateChanged(u=>{if(u){un();ov?.remove();res(u);return}if(primera){primera=false;listo(form)}});
     function form(){ov=document.createElement('div');ov.id='fbLogin';
-      ov.innerHTML='<style>#fbLogin{position:fixed;inset:0;z-index:60;background:#231f20;color:#f5efe4;display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,sans-serif}#fbLogin form{width:min(420px,100%);display:grid;gap:12px}#fbLogin h2{font:400 34px Anton,Impact,sans-serif;margin:0;color:#c8982f}#fbLogin p{margin:0;color:#cfc4b4;line-height:1.4}#fbLogin input{font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #4a413a;background:#2f2a26;color:#f5efe4}#fbLogin button{font:inherit;font-weight:700;font-size:17px;min-height:52px;border-radius:12px;border:0;background:#c8982f;color:#231f20}#fbErr{color:#ff9b85;min-height:1.3em}</style>'+
+      ov.innerHTML='<style>#fbLogin{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:16px;overflow:auto}#fbLogin form{width:min(420px,100%);display:grid;gap:14px}#fbLogin h2{margin:0}#fbLogin p{color:var(--mut)}#fbLogin input{min-height:52px}#fbErr{color:var(--red);font-weight:650;min-height:1.4em}</style>'+
         '<form><h2>Conectar esta tablet</h2><p>Escribe el correo y la clave del POS. Se pide una sola vez en cada equipo; después entra cada persona con su PIN.</p>'+
-        '<input type="email" id="fbE" placeholder="Correo del POS" autocomplete="username" required><input type="password" id="fbP" placeholder="Clave" autocomplete="current-password" required><div id="fbErr"></div><button>Conectar</button></form>';
+        '<input type="email" id="fbE" placeholder="Correo del POS" autocomplete="username" required><input type="password" id="fbP" placeholder="Clave" autocomplete="current-password" required><div id="fbErr"></div><button class="go big">Conectar</button></form>';
       document.body.appendChild(ov);
       ov.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=ov.querySelector('button');b.disabled=true;b.textContent='Conectando…';byId('fbErr').textContent='';
         try{await auth.signInWithEmailAndPassword(byId('fbE').value.trim(),byId('fbP').value)}
